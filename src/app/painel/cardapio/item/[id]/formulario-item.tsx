@@ -209,7 +209,7 @@ export function FormularioItem({
             Excluir
           </button>
         )}
-        <button type="submit" disabled={salvando} className="h-12 flex-1 rounded-xl bg-emerald-600 font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+        <button type="submit" disabled={salvando} className="h-12 flex-1 rounded-xl bg-emerald-700 font-medium text-white hover:bg-emerald-800 disabled:opacity-60">
           {salvando ? "Salvando…" : "Salvar item"}
         </button>
       </div>

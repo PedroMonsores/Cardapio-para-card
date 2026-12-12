@@ -24,7 +24,7 @@ export function FotoItem({
   }
   return (
     <div className={`relative overflow-hidden bg-zinc-100 ${className}`}>
-      <Image src={url} alt={nome} fill sizes={sizes} className="object-cover" />
+      <Image src={url} alt={nome} fill sizes={sizes} unoptimized={url.endsWith(".svg")} className="object-cover" />
     </div>
   );
 }

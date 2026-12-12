@@ -30,6 +30,12 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
   const [avisos, setAvisos] = useState<Aviso[]>([]);
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "carrinho" });
   const [mensagemCarrinho, setMensagemCarrinho] = useState<string | null>(null);
+  const [adicionado, setAdicionado] = useState<{ nome: string; vez: number } | null>(null);
+  useEffect(() => {
+    if (!adicionado) return;
+    const id = window.setTimeout(() => setAdicionado(null), 2200);
+    return () => window.clearTimeout(id);
+  }, [adicionado]);
   const mesa = useMesa();
 
   const catalogo = useMemo(() => montarCatalogo(categorias), [categorias]);
@@ -84,7 +90,7 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-2xl pb-32">
+      <main className="mx-auto w-full max-w-2xl pb-36 md:max-w-4xl">
         <Cabecalho loja={loja} status={status} mesa={mesa} />
 
         <div className="sticky top-0 z-10 border-b border-zinc-100 bg-white/95 backdrop-blur">
@@ -118,9 +124,9 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
                 <h2 id={`titulo-${categoria.id}`} className="mb-3 text-lg font-semibold">
                   {categoria.nome}
                 </h2>
-                <ul className="divide-y divide-zinc-100">
+                <ul className="md:grid md:grid-cols-2 md:gap-x-8">
                   {categoria.itens.map((item) => (
-                    <li key={item.id}>
+                    <li key={item.id} className="border-b border-zinc-100">
                       <CartaoItem item={item} aoAbrir={() => setItemAberto(item)} />
                     </li>
                   ))}
@@ -130,17 +136,25 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
           </div>
         )}
 
-        <footer className="px-4 pt-10 pb-4 text-center text-xs text-zinc-400">
-          <Link href="/privacidade" className="hover:text-zinc-600 hover:underline">Privacidade</Link>
+        <footer className="px-4 pt-10 pb-4 text-center text-xs text-zinc-500">
+          <Link href="/privacidade" className="underline underline-offset-2 hover:text-zinc-800">Privacidade</Link>
         </footer>
       </main>
 
       {quantidade > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-20 p-4">
+          <p role="status" aria-live="polite" className="pointer-events-none mx-auto mb-2 flex h-9 max-w-md justify-center">
+            {adicionado && (
+              <span key={adicionado.vez} className="animate-[surgir_0.2s_ease-out] rounded-full bg-zinc-900 px-4 py-2 text-sm text-white shadow-lg">
+                {adicionado.nome} adicionado
+              </span>
+            )}
+          </p>
           <button
+            key={adicionado?.vez ?? 0}
             type="button"
             onClick={() => setCarrinhoAberto(true)}
-            className="mx-auto flex h-14 w-full max-w-md items-center gap-3 rounded-2xl bg-emerald-600 px-4 font-medium text-white shadow-lg hover:bg-emerald-700"
+            className={`mx-auto flex h-14 w-full max-w-md items-center gap-3 rounded-2xl bg-emerald-700 px-4 font-medium text-white shadow-lg hover:bg-emerald-800 ${adicionado ? "animate-[pulsar_0.35s_ease-out]" : ""}`}
           >
             <span className="relative">
               <IconeSacola className="size-6" />
@@ -163,6 +177,7 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
             aoAdicionar={(linha) => {
               carrinho.adicionar(linha);
               setItemAberto(null);
+              setAdicionado((anterior) => ({ nome: linha.nome, vez: (anterior?.vez ?? 0) + 1 }));
             }}
           />
         )}
@@ -230,8 +245,8 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
 
 function Cabecalho({ loja, status, mesa }: { loja: Cardapio["loja"]; status: StatusLoja | null; mesa: string | null }) {
   return (
-    <header className="flex items-center gap-4 px-4 pt-6 pb-4">
-      <FotoItem url={loja.logo_url} nome={loja.nome} className="size-16 shrink-0 rounded-2xl" sizes="64px" />
+    <header className="flex items-center gap-4 bg-gradient-to-b from-emerald-50 to-white px-4 pt-8 pb-5 md:mx-4 md:mt-6 md:rounded-3xl md:p-6">
+      <FotoItem url={loja.logo_url} nome={loja.nome} className="size-20 shrink-0 rounded-2xl shadow-sm ring-1 ring-black/5" sizes="80px" />
       <div className="min-w-0">
         <h1 className="truncate text-2xl font-semibold tracking-tight">{loja.nome}</h1>
         <p className="mt-0.5 flex items-center gap-1.5 text-sm" aria-live="polite">
@@ -394,7 +409,7 @@ function RodapeCarrinho({
         type="button"
         onClick={aoContinuar}
         disabled={bloqueio !== null || status === null}
-        className="h-12 w-full rounded-xl bg-emerald-600 font-medium text-white hover:bg-emerald-700 disabled:bg-zinc-300"
+        className="h-12 w-full rounded-xl bg-emerald-700 font-medium text-white hover:bg-emerald-800 disabled:bg-zinc-300"
       >
         Continuar
       </button>
@@ -478,7 +493,7 @@ function PedidoPronto({
         href={link}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex h-12 w-full items-center justify-center rounded-xl bg-emerald-600 font-medium text-white hover:bg-emerald-700"
+        className="flex h-12 w-full items-center justify-center rounded-xl bg-emerald-700 font-medium text-white hover:bg-emerald-800"
       >
         {pix ? "Enviar pedido pelo WhatsApp" : "Abrir o WhatsApp de novo"}
       </a>

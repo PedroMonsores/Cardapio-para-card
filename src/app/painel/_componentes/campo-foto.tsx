@@ -56,9 +56,9 @@ export function CampoFoto({
       <div className="flex items-center gap-4">
         <div className={`relative overflow-hidden rounded-2xl bg-zinc-100 ${formato} max-w-48`}>
           {url ? (
-            <Image src={url} alt="" fill sizes="192px" className="object-cover" />
+            <Image src={url} alt="" fill sizes="192px" unoptimized={url.endsWith(".svg")} className="object-cover" />
           ) : (
-            <span className="absolute inset-0 grid place-items-center text-sm text-zinc-400">Sem foto</span>
+            <span className="absolute inset-0 grid place-items-center text-sm text-zinc-500">Sem foto</span>
           )}
           {enviando && <span className="absolute inset-0 grid place-items-center bg-white/70 text-sm">Enviando…</span>}
         </div>

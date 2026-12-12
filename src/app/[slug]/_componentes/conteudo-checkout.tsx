@@ -278,7 +278,7 @@ export function ConteudoCheckout({
         <button
           type="submit"
           disabled={enviando}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 font-medium text-white hover:bg-emerald-800 disabled:opacity-60"
         >
           {enviando ? "Registrando pedido…" : `Enviar pedido pelo WhatsApp · ${formatarReais(total)}`}
         </button>

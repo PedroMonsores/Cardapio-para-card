@@ -245,7 +245,7 @@ export function FormularioLoja({ loja }: { loja: ConfigDaLoja }) {
       )}
 
       <div className="sticky bottom-0 -mx-4 border-t border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur">
-        <button type="submit" disabled={salvando} className="h-12 w-full rounded-xl bg-emerald-600 font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+        <button type="submit" disabled={salvando} className="h-12 w-full rounded-xl bg-emerald-700 font-medium text-white hover:bg-emerald-800 disabled:opacity-60">
           {salvando ? "Salvando…" : "Salvar"}
         </button>
       </div>

@@ -38,7 +38,7 @@ export const CARDAPIO_EXEMPLO: Cardapio = {
     id: "loja-demo",
     slug: "demo",
     nome: "Loja Demo",
-    logo_url: null,
+    logo_url: "/demo/logo.svg",
     whatsapp: "5582999999999",
     horarios: [
       { dia: 2, abre: "18:00", fecha: "23:30" },
@@ -63,7 +63,7 @@ export const CARDAPIO_EXEMPLO: Cardapio = {
       ordem: 1,
       itens: [
         item({
-          nome: "Açaí no copo",
+          nome: "Açaí no copo", foto_url: "/demo/acai.svg",
           descricao: "Açaí cremoso batido na hora. Escolha o tamanho e os complementos.",
           preco_centavos: 1400,
           ordem: 1,
@@ -86,7 +86,7 @@ export const CARDAPIO_EXEMPLO: Cardapio = {
       ordem: 2,
       itens: [
         item({
-          nome: "X-Burguer",
+          nome: "X-Burguer", foto_url: "/demo/xburguer.svg",
           descricao: "Pão brioche, hambúrguer de 150 g, queijo prato e molho da casa.",
           preco_centavos: 2400,
           ordem: 1,
@@ -95,8 +95,8 @@ export const CARDAPIO_EXEMPLO: Cardapio = {
             grupo("Adicionais", 0, 3, [["Bacon", 400], ["Queijo extra", 300], ["Ovo", 250]], 2),
           ],
         }),
-        item({ nome: "Smash duplo", descricao: "Dois smash de 90 g, cheddar e cebola caramelizada.", preco_centavos: 3200, ordem: 2 }),
-        item({ nome: "X-Salada", descricao: "Hambúrguer de 150 g, queijo, alface, tomate e maionese.", preco_centavos: 2600, ordem: 3 }),
+        item({ nome: "Smash duplo", foto_url: "/demo/smash.svg", descricao: "Dois smash de 90 g, cheddar e cebola caramelizada.", preco_centavos: 3200, ordem: 2 }),
+        item({ nome: "X-Salada", foto_url: "/demo/xsalada.svg", descricao: "Hambúrguer de 150 g, queijo, alface, tomate e maionese.", preco_centavos: 2600, ordem: 3 }),
       ],
     },
     {
@@ -104,9 +104,9 @@ export const CARDAPIO_EXEMPLO: Cardapio = {
       nome: "Bebidas",
       ordem: 3,
       itens: [
-        item({ nome: "Refrigerante lata", descricao: "350 ml", preco_centavos: 600, ordem: 1 }),
-        item({ nome: "Suco natural", descricao: "500 ml, sabor do dia", preco_centavos: 900, esgotado: true, ordem: 2 }),
-        item({ nome: "Água mineral", descricao: "500 ml", preco_centavos: 400, ordem: 3 }),
+        item({ nome: "Refrigerante lata", foto_url: "/demo/refrigerante.svg", descricao: "350 ml", preco_centavos: 600, ordem: 1 }),
+        item({ nome: "Suco natural", foto_url: "/demo/suco.svg", descricao: "500 ml, sabor do dia", preco_centavos: 900, esgotado: true, ordem: 2 }),
+        item({ nome: "Água mineral", foto_url: "/demo/agua.svg", descricao: "500 ml", preco_centavos: 400, ordem: 3 }),
       ],
     },
   ],

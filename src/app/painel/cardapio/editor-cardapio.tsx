@@ -237,7 +237,7 @@ function CampoPreco({ item, aoErro }: { item: ItemDoPainel; aoErro: (m: string) 
   return (
     <label className="flex items-center gap-2">
       <span className="sr-only">Preço de {item.nome}</span>
-      <span className={`w-12 text-right text-xs ${estado === "salvo" ? "text-emerald-700" : "text-zinc-400"}`} aria-live="polite">
+      <span className={`w-12 text-right text-xs ${estado === "salvo" ? "text-emerald-700" : "text-zinc-500"}`} aria-live="polite">
         {estado === "salvando" ? "salvando" : estado === "salvo" ? "✓ salvo" : ""}
       </span>
       <span className="relative">
@@ -318,7 +318,7 @@ function NovaCategoria({ aoErro }: { aoErro: (m: string) => void }) {
         maxLength={60}
         className="h-12 min-w-0 flex-1 rounded-xl border border-zinc-300 bg-white px-4 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
       />
-      <button type="submit" disabled={pendente || !nome.trim()} className="h-12 rounded-xl bg-emerald-600 px-5 font-medium text-white disabled:bg-zinc-300">
+      <button type="submit" disabled={pendente || !nome.trim()} className="h-12 rounded-xl bg-emerald-700 px-5 font-medium text-white disabled:bg-zinc-300">
         {pendente ? "Criando…" : "Criar"}
       </button>
     </form>

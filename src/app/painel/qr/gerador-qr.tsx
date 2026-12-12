@@ -51,7 +51,7 @@ export function GeradorQr({ slug, nomeLoja }: { slug: string; nomeLoja: string }
               Baixar imagem (PNG)
             </button>
             {/* Download de arquivo gerado por Route Handler: navegação comum, não do roteador. */}
-            <a href="/painel/qr/pdf" download className="flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-medium text-white hover:bg-emerald-700">
+            <a href="/painel/qr/pdf" download className="flex h-11 items-center justify-center rounded-xl bg-emerald-700 px-4 text-sm font-medium text-white hover:bg-emerald-800">
               Baixar PDF para imprimir
             </a>
           </div>
@@ -77,7 +77,7 @@ export function GeradorQr({ slug, nomeLoja }: { slug: string; nomeLoja: string }
           <a
             href={`/painel/qr/pdf?de=${nDe}&ate=${nAte}`}
             download
-            className="flex h-12 items-center justify-center rounded-xl bg-emerald-600 px-4 font-medium text-white hover:bg-emerald-700"
+            className="flex h-12 items-center justify-center rounded-xl bg-emerald-700 px-4 font-medium text-white hover:bg-emerald-800"
           >
             Baixar PDF das mesas {nDe} a {nAte}
           </a>

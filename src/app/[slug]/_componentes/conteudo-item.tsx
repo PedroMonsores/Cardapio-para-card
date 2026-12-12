@@ -134,7 +134,7 @@ export function ConteudoItem({
             placeholder="Ex.: sem cebola, pouca granola"
             className="mt-2 w-full resize-none rounded-2xl border border-zinc-300 px-4 py-3 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
           />
-          <span className="block text-right text-xs text-zinc-400">
+          <span className="block text-right text-xs text-zinc-500">
             {observacao.length}/{LIMITE_OBSERVACAO}
           </span>
         </label>
@@ -146,7 +146,7 @@ export function ConteudoItem({
           type="button"
           onClick={adicionar}
           disabled={!podeAdicionar}
-          className="flex h-12 flex-1 items-center justify-between gap-2 rounded-xl bg-emerald-600 px-4 font-medium text-white hover:bg-emerald-700 disabled:bg-zinc-300"
+          className="flex h-12 flex-1 items-center justify-between gap-2 rounded-xl bg-emerald-700 px-4 font-medium text-white hover:bg-emerald-800 disabled:bg-zinc-300"
         >
           <span>{podeAdicionar ? "Adicionar" : "Indisponível"}</span>
           <span>{formatarReais(total)}</span>

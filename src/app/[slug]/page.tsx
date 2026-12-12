@@ -24,7 +24,8 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
     openGraph: {
       title: loja.nome,
       description: "Cardápio e pedidos pelo WhatsApp",
-      images: loja.logo_url ? [loja.logo_url] : undefined,
+      // Sem logo em PNG/JPG (redes não aceitam SVG), usa a imagem padrão do site.
+      images: loja.logo_url && !loja.logo_url.endsWith(".svg") ? [loja.logo_url] : [{ url: "/opengraph-image", width: 1200, height: 630 }],
     },
   };
 }

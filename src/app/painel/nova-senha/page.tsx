@@ -26,7 +26,7 @@ export default function PaginaNovaSenha() {
           <input type="password" name="confirmacao" autoComplete="new-password" minLength={8} required className={estilo} />
         </label>
         {estado.erro && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{estado.erro}</p>}
-        <button type="submit" disabled={enviando} className="h-12 rounded-xl bg-emerald-600 font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+        <button type="submit" disabled={enviando} className="h-12 rounded-xl bg-emerald-700 font-medium text-white hover:bg-emerald-800 disabled:opacity-60">
           {enviando ? "Salvando…" : "Salvar nova senha"}
         </button>
       </form>

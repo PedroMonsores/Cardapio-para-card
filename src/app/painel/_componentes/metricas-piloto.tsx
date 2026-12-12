@@ -65,7 +65,7 @@ function Numero({ rotulo, valor, nota, alerta = false }: { rotulo: string; valor
     <div>
       <dt className="text-xs text-zinc-500">{rotulo}</dt>
       <dd className={`text-xl font-semibold tabular-nums ${alerta ? "text-amber-700" : ""}`}>{valor}</dd>
-      {nota && <dd className="text-xs text-zinc-400">{nota}</dd>}
+      {nota && <dd className="text-xs text-zinc-500">{nota}</dd>}
     </div>
   );
 }

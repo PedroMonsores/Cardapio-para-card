@@ -45,7 +45,7 @@ export default function Inicio() {
           para o WhatsApp da loja, com itens, total e endereço. Sem app e sem comissão por pedido.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Link href="/demo" className="rounded-xl bg-emerald-600 px-5 py-3 text-center font-medium text-white hover:bg-emerald-700">
+          <Link href="/demo" className="rounded-xl bg-emerald-700 px-5 py-3 text-center font-medium text-white hover:bg-emerald-800">
             Abrir a loja de demonstração
           </Link>
           <Link href="/demo?mesa=7" className="rounded-xl border border-zinc-300 px-5 py-3 text-center font-medium hover:bg-zinc-50">
@@ -59,7 +59,7 @@ export default function Inicio() {
         </div>
         <p className="text-sm text-zinc-500">
           Na demonstração, o pedido abre o WhatsApp para um número fictício e não é gravado.{" "}
-          <a href={REPOSITORIO} className="text-emerald-700 hover:underline">Código no GitHub</a>
+          <a href={REPOSITORIO} className="text-emerald-700 underline underline-offset-2 hover:text-emerald-900">Código no GitHub</a>
         </p>
       </section>
 

@@ -1,11 +1,14 @@
 "use server";
 
+import { headers } from "next/headers";
 import { carregarCardapio } from "@/lib/cardapio";
 import { calcularPedido } from "@/lib/pedido/calcular";
 import { lerEntrada } from "@/lib/pedido/entrada";
+import { hashDoIp, ipDaRequisicao, LIMITE_PEDIDOS } from "@/lib/pedido/limite";
 import { linkWhatsApp, montarMensagem } from "@/lib/pedido/mensagem";
 import type { ItemAtual, PedidoCalculado } from "@/lib/pedido/tipos";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
+import { criarClientePublico } from "@/lib/supabase/publico";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 
 export type RespostaPedido =
@@ -32,7 +35,19 @@ export async function enviarPedido(slug: string, entradaBruta: unknown): Promise
   let numero: number | null = null;
   if (supabaseConfigurado()) {
     try {
-      numero = await gravarPedido(cardapio.loja.id, resultado.pedido);
+      const ip = ipDaRequisicao(await headers());
+      const sal = process.env.SUPABASE_SECRET_KEY ?? "";
+      const ipHash = ip && sal ? hashDoIp(ip, sal) : null;
+
+      if (ipHash && (await pedidosRecentes(cardapio.loja.id, ipHash)) >= LIMITE_PEDIDOS.quantidade) {
+        return {
+          ok: false,
+          tipo: "invalido",
+          mensagem: "Muitos pedidos seguidos deste aparelho. Aguarde alguns minutos ou fale com a loja pelo WhatsApp.",
+        };
+      }
+
+      numero = await gravarPedido(cardapio.loja.id, resultado.pedido, { ipHash, duracaoSegundos: entrada.duracaoSegundos });
     } catch (erro) {
       console.error("Falha ao gravar pedido", { slug, erro });
       return { ok: false, tipo: "invalido", mensagem: "Não foi possível registrar o pedido. Tente de novo." };
@@ -44,7 +59,23 @@ export async function enviarPedido(slug: string, entradaBruta: unknown): Promise
   return { ok: true, numero, link: linkWhatsApp(cardapio.loja.whatsapp, mensagem) };
 }
 
-async function gravarPedido(lojaId: string, pedido: PedidoCalculado): Promise<number> {
+async function pedidosRecentes(lojaId: string, ipHash: string): Promise<number> {
+  const desde = new Date(Date.now() - LIMITE_PEDIDOS.minutos * 60_000).toISOString();
+  const { count, error } = await criarClienteAdmin()
+    .from("pedidos")
+    .select("id", { count: "exact", head: true })
+    .eq("loja_id", lojaId)
+    .eq("ip_hash", ipHash)
+    .gte("criado_em", desde);
+  if (error) throw error;
+  return count ?? 0;
+}
+
+async function gravarPedido(
+  lojaId: string,
+  pedido: PedidoCalculado,
+  extras: { ipHash: string | null; duracaoSegundos: number | null },
+): Promise<number> {
   const { data, error } = await criarClienteAdmin()
     .from("pedidos")
     .insert({
@@ -59,6 +90,8 @@ async function gravarPedido(lojaId: string, pedido: PedidoCalculado): Promise<nu
       subtotal_centavos: pedido.subtotalCentavos,
       taxa_centavos: pedido.taxaCentavos,
       total_centavos: pedido.totalCentavos,
+      ip_hash: extras.ipHash,
+      duracao_segundos: extras.duracaoSegundos,
       // Cópia do pedido como foi feito; não muda quando o cardápio mudar.
       itens: pedido.linhas.map((l) => ({
         item_id: l.itemId,
@@ -75,4 +108,11 @@ async function gravarPedido(lojaId: string, pedido: PedidoCalculado): Promise<nu
 
   if (error) throw error;
   return data.numero as number;
+}
+
+/** Conta uma visita por sessão do navegador (métrica de conversão do piloto). */
+export async function registrarVisita(slug: string): Promise<void> {
+  if (typeof slug !== "string" || slug.length > 40 || !supabaseConfigurado()) return;
+  const { error } = await criarClientePublico().rpc("registrar_visita", { p_slug: slug });
+  if (error) console.error("registrar_visita", error);
 }

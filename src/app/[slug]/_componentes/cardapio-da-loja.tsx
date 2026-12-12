@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { formatarReais } from "@/lib/dinheiro";
 import { statusDaLoja, type StatusLoja } from "@/lib/horario";
@@ -7,7 +8,8 @@ import { gruposAtendiveis, precoMinimo, quantidadeTotal, subtotal } from "@/lib/
 import type { Aviso, ItemNoCatalogo } from "@/lib/carrinho/carrinho";
 import { conferirCarrinho, useCarrinho } from "@/lib/carrinho/use-carrinho";
 import type { Cardapio, Categoria, Item } from "@/lib/tipos";
-import type { RespostaPedido } from "../actions";
+import { iniciarVisita } from "@/lib/piloto/visita";
+import { registrarVisita, type RespostaPedido } from "../actions";
 import { ConteudoCarrinho, ListaAvisos } from "./conteudo-carrinho";
 import { ConteudoCheckout } from "./conteudo-checkout";
 import { ConteudoItem } from "./conteudo-item";
@@ -37,6 +39,11 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- depende do localStorage, só existe depois de montar
     if (encontrados.length > 0) setAvisos(encontrados);
   }, [chave, catalogo]);
+
+  // Métrica do piloto: uma visita por sessão do navegador.
+  useEffect(() => {
+    if (iniciarVisita(loja.slug)) void registrarVisita(loja.slug);
+  }, [loja.slug]);
 
   const filtradas = useMemo(() => filtrar(categorias, busca), [categorias, busca]);
   const total = subtotal(carrinho.linhas);
@@ -120,6 +127,10 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
             ))}
           </div>
         )}
+
+        <footer className="px-4 pt-10 pb-4 text-center text-xs text-zinc-400">
+          <Link href="/privacidade" className="hover:text-zinc-600 hover:underline">Privacidade</Link>
+        </footer>
       </main>
 
       {quantidade > 0 && (

@@ -20,6 +20,8 @@ export type EntradaPedido = {
   linhas: { itemId: string; opcaoIds: string[]; quantidade: number; observacao: string }[];
   /** Total que o cliente viu no resumo. Se o servidor calcular outro, o pedido volta. */
   totalEsperadoCentavos: number;
+  /** Segundos desde que o cliente abriu o cardápio nesta sessão (métrica do piloto). */
+  duracaoSegundos: number | null;
 };
 
 export type OpcaoDoPedido = {

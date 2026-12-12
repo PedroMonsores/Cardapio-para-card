@@ -59,5 +59,9 @@ export function lerEntrada(bruto: unknown): EntradaPedido | null {
     linhas.push({ itemId, quantidade, observacao, opcaoIds: l.opcaoIds as string[] });
   }
 
-  return { tipo, mesa, cliente, endereco, pagamento, trocoParaCentavos: troco, linhas, totalEsperadoCentavos: total };
+  // Métrica opcional: valor estranho vira null em vez de recusar o pedido.
+  const duracao = inteiro(e.duracaoSegundos);
+  const duracaoSegundos = duracao !== null && duracao >= 0 && duracao <= 86400 ? duracao : null;
+
+  return { tipo, mesa, cliente, endereco, pagamento, trocoParaCentavos: troco, linhas, totalEsperadoCentavos: total, duracaoSegundos };
 }

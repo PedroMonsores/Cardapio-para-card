@@ -6,6 +6,7 @@ import type { LinhaCarrinho } from "@/lib/carrinho/carrinho";
 import { LIMITES } from "@/lib/pedido/calcular";
 import type { EntradaPedido, TipoPedido } from "@/lib/pedido/tipos";
 import type { Cardapio, FormaPagamento } from "@/lib/tipos";
+import { reiniciarTempo, segundosDesdeInicio } from "@/lib/piloto/visita";
 import { enviarPedido, type RespostaPedido } from "../actions";
 
 const CHAVE_CLIENTE = "cliente:dados";
@@ -104,6 +105,7 @@ export function ConteudoCheckout({
         observacao: l.observacao,
       })),
       totalEsperadoCentavos: total,
+      duracaoSegundos: segundosDesdeInicio(loja.slug),
     };
 
     iniciarEnvio(async () => {
@@ -115,6 +117,7 @@ export function ConteudoCheckout({
         return;
       }
       if (resposta.ok) {
+        reiniciarTempo(loja.slug);
         salvarDados({ nome: nome.trim(), rua, numero, complemento, referencia, bairroNome: bairro?.nome ?? salvos?.bairroNome ?? "" });
         aoEnviar(resposta);
       } else if (resposta.tipo === "carrinho") {
@@ -260,6 +263,11 @@ export function ConteudoCheckout({
             <dd>{formatarReais(total)}</dd>
           </div>
         </dl>
+
+        <p className="text-xs text-zinc-500">
+          Seus dados vão só para a loja.{" "}
+          <a href="/privacidade" target="_blank" className="underline">Privacidade</a>
+        </p>
 
         {erroGeral && (
           <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{erroGeral}</p>

@@ -86,3 +86,22 @@ export async function carregarConfigDaLoja(lojaId: string): Promise<ConfigDaLoja
   const loja = data as unknown as ConfigDaLoja;
   return { ...loja, bairros: [...loja.bairros].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")) };
 }
+
+/** Pedidos e visitas desde o primeiro dia da janela (fuso de Maceió), para as métricas do piloto. */
+export async function carregarDadosDeMetricas(lojaId: string, desdeDia: string) {
+  const supabase = await criarClienteServidor();
+  const [pedidos, visitas] = await Promise.all([
+    supabase
+      .from("pedidos")
+      .select("criado_em, total_centavos, duracao_segundos")
+      .eq("loja_id", lojaId)
+      .gte("criado_em", `${desdeDia}T00:00:00-03:00`),
+    supabase.from("visitas_diarias").select("dia, visitas").eq("loja_id", lojaId).gte("dia", desdeDia),
+  ]);
+  if (pedidos.error) throw new Error(`Falha ao carregar pedidos: ${pedidos.error.message}`);
+  if (visitas.error) throw new Error(`Falha ao carregar visitas: ${visitas.error.message}`);
+  return {
+    pedidos: pedidos.data as { criado_em: string; total_centavos: number; duracao_segundos: number | null }[],
+    visitas: visitas.data as { dia: string; visitas: number }[],
+  };
+}

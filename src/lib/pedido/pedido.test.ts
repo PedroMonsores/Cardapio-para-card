@@ -38,6 +38,7 @@ const base = (sobrescrever: Partial<EntradaPedido> = {}): EntradaPedido => ({
   ],
   // Açaí: (14 + 6 + 2 + 3) × 2 = 50; X-Burguer: 24 + 4 = 28; entrega 6 → 84
   totalEsperadoCentavos: 8400,
+  duracaoSegundos: 95,
   ...sobrescrever,
 });
 

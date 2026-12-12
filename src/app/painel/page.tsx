@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { obterLojaAtual } from "@/lib/painel/sessao";
 import { criarClienteServidor } from "@/lib/supabase/servidor";
+import { MetricasPiloto } from "./_componentes/metricas-piloto";
 
 export default function PaginaPainel() {
   return (
@@ -61,6 +62,10 @@ async function Resumo() {
           </div>
         ))}
       </dl>
+
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-zinc-200" />}>
+        <MetricasPiloto lojaId={loja.id} />
+      </Suspense>
 
       <nav aria-label="Atalhos" className="grid gap-3 sm:grid-cols-3">
         {[

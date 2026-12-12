@@ -15,13 +15,14 @@ Supabase (Postgres, Auth, Storage, RLS) · Vercel.
 | 2. Cardápio e carrinho | Interface do cardápio, busca, opções e adicionais, carrinho salvo no navegador | Pronta (RF-01 a RF-14) |
 | 3. Checkout e WhatsApp | Entrega, retirada ou mesa, pagamento, recálculo no servidor, pedido numerado, mensagem `wa.me` | Pronta (RF-15 a RF-21) |
 | 4. Painel e QR code | Itens, preços, fotos, opções, esgotado, loja, bairros, QR e PDF das mesas, recuperação de senha | Código pronto (RF-22 a RF-30); falta testar com o Supabase |
-| 5. Piloto | Uma loja real por 30 dias | — |
+| 5. Piloto | Uma loja real por 30 dias | Preparado: limite por IP, métricas no painel, privacidade e [roteiro](docs/piloto.md); falta a loja e o Supabase |
 
 ## Estrutura
 
 ```
 supabase/
   migrations/…_fundacao.sql   tabelas, RLS, numeração de pedidos, bucket de fotos
+  migrations/…_piloto.sql     limite por IP, visitas por dia, anonimização (LGPD)
   seed.sql                    loja "demo" com açaí, hambúrgueres, bebidas e bairros
 scripts/criar-dono.mjs        cria o login do dono e liga à loja
 src/
@@ -32,6 +33,8 @@ src/
   lib/pedido/                 recálculo do pedido no servidor e mensagem do WhatsApp
   lib/painel/                 sessão, leituras, validação (zod) e fotos do painel
   lib/qr/pdf.ts               PDF A4 com QR em vetor, 4 cartões por folha
+  lib/piloto/                 métricas do piloto e tempo de visita
+docs/piloto.md                roteiro do piloto: checklist, treinamento e rotina semanal
   lib/painel.ts               sessão e loja do usuário (camada de acesso)
   lib/supabase/               clientes: servidor (com sessão) e público (sem sessão)
   app/[slug]/                 cardápio público da loja (_componentes: item, carrinho, folhas)
@@ -44,7 +47,7 @@ src/
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
 2. Aplique o banco. Escolha uma opção:
-   - **SQL Editor do Supabase:** cole e rode `supabase/migrations/20261212000000_fundacao.sql` e depois `supabase/seed.sql`.
+   - **SQL Editor do Supabase:** cole e rode, na ordem, os arquivos de `supabase/migrations/` e depois `supabase/seed.sql`.
    - **CLI:** `npx supabase login`, `npx supabase link --project-ref <ref>`, `npm run db:push`; depois rode o `seed.sql` no SQL Editor.
 3. Copie `.env.example` para `.env.local` e preencha com as chaves do projeto
    (Project Settings › API Keys).
@@ -106,6 +109,14 @@ gratuito (Hobby) é para uso não comercial.
   apaga o arquivo antigo.
 - **QR code:** `/painel/qr/pdf` gera o PDF no servidor (QR geral ou mesas `?de=1&ate=12`);
   o QR é desenhado em vetor para imprimir nítido.
+- **Limite de pedidos:** no máximo 5 pedidos do mesmo IP por loja em 10 minutos. O IP é
+  guardado só como hash com sal secreto.
+- **Métricas do piloto:** o navegador conta uma visita por sessão (`registrar_visita`) e
+  manda o tempo desde a abertura do cardápio; o painel mostra visitas, pedidos,
+  conversão, ticket médio e a mediana do tempo nos últimos 7 e 30 dias.
+- **Privacidade:** aviso em `/privacidade`, linkado no cardápio e no checkout.
+  `anonimizar_pedidos_antigos(90)` apaga nome, endereço e hash do IP de pedidos antigos;
+  o agendamento com `pg_cron` está no roteiro do piloto.
 - **Aberto/fechado** é calculado no navegador, para o cardápio continuar em cache.
 - O endereço da loja (`slug`) não pode usar nomes de rotas do app (`painel`, `entrar`…).
 
@@ -117,6 +128,6 @@ gratuito (Hobby) é para uso não comercial.
 | `npm run build` | Build de produção |
 | `npm run typecheck` | Gera os tipos de rota e roda o TypeScript |
 | `npm run lint` | ESLint |
-| `npm test` | Testes unitários (Vitest): preços, carrinho, horários, pedido, mensagem, validação do painel e PDF |
+| `npm test` | Testes unitários (Vitest): preços, carrinho, horários, pedido, mensagem, painel, PDF e métricas |
 | `npm run criar-dono -- <slug> <email> <senha>` | Cria o login do dono e liga à loja |
 | `npm run db:push` | Aplica as migrações no projeto Supabase vinculado |

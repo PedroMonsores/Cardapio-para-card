@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { obterContextoPainel } from "@/lib/painel";
+import { obterContextoPainel } from "@/lib/painel/sessao";
+import { Navegacao, NavegacaoEstatica } from "./_componentes/navegacao";
 import { sair } from "./actions";
 
 export const metadata: Metadata = { title: "Painel" };
@@ -16,6 +17,9 @@ export default function LayoutPainel({ children }: LayoutProps<"/painel">) {
             <ContaDoUsuario />
           </Suspense>
         </div>
+        <Suspense fallback={<NavegacaoEstatica />}>
+          <Navegacao />
+        </Suspense>
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">{children}</main>
     </div>

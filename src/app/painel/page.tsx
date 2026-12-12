@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { obterLojaAtual } from "@/lib/painel";
+import { obterLojaAtual } from "@/lib/painel/sessao";
 import { criarClienteServidor } from "@/lib/supabase/servidor";
 
 export default function PaginaPainel() {
@@ -62,9 +62,18 @@ async function Resumo() {
         ))}
       </dl>
 
-      <p className="text-sm text-zinc-500">
-        Edição de itens, preços e esgotados chega na Fase 4 do roadmap.
-      </p>
+      <nav aria-label="Atalhos" className="grid gap-3 sm:grid-cols-3">
+        {[
+          { href: "/painel/cardapio", titulo: "Cardápio", texto: "Preços, esgotados, itens e fotos" },
+          { href: "/painel/loja", titulo: "Loja", texto: "Horário, WhatsApp, bairros e taxas" },
+          { href: "/painel/qr", titulo: "QR code", texto: "Imprimir para balcão e mesas" },
+        ].map((atalho) => (
+          <Link key={atalho.href} href={atalho.href} className="rounded-2xl border border-zinc-200 bg-white p-4 hover:border-emerald-600">
+            <p className="font-semibold">{atalho.titulo}</p>
+            <p className="mt-1 text-sm text-zinc-600">{atalho.texto}</p>
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }

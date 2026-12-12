@@ -12,6 +12,9 @@ export default function PaginaEntrar() {
         <p className="text-zinc-600">Entre com o e-mail e a senha da sua loja.</p>
       </div>
       <FormularioEntrar />
+      <Link href="/entrar/recuperar" className="-mt-4 text-center text-sm text-emerald-700 hover:underline">
+        Esqueci minha senha
+      </Link>
       <Link href="/" className="text-center text-sm text-zinc-500 hover:text-zinc-800">
         Voltar ao início
       </Link>

@@ -1,8 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { criarClienteServidor } from "./supabase/servidor";
-import { supabaseConfigurado } from "./supabase/config";
+import { criarClienteServidor } from "../supabase/servidor";
+import { supabaseConfigurado } from "../supabase/config";
 
 export type LojaDoMembro = {
   id: string;

@@ -14,7 +14,7 @@ Supabase (Postgres, Auth, Storage, RLS) · Vercel.
 | 1. Fundação | Modelo de dados, RLS por loja, login, rotas por loja, deploy | Código pronto; falta criar o projeto no Supabase e o deploy |
 | 2. Cardápio e carrinho | Interface do cardápio, busca, opções e adicionais, carrinho salvo no navegador | Pronta (RF-01 a RF-14) |
 | 3. Checkout e WhatsApp | Entrega, retirada ou mesa, pagamento, recálculo no servidor, pedido numerado, mensagem `wa.me` | Pronta (RF-15 a RF-21) |
-| 4. Painel e QR code | Edição de itens, fotos, esgotado, QR em PDF | — |
+| 4. Painel e QR code | Itens, preços, fotos, opções, esgotado, loja, bairros, QR e PDF das mesas, recuperação de senha | Código pronto (RF-22 a RF-30); falta testar com o Supabase |
 | 5. Piloto | Uma loja real por 30 dias | — |
 
 ## Estrutura
@@ -30,11 +30,14 @@ src/
   lib/carrinho/               preços e carrinho em funções puras (reaproveitados na loja virtual)
   lib/horario.ts              aberto/fechado no fuso America/Maceio
   lib/pedido/                 recálculo do pedido no servidor e mensagem do WhatsApp
+  lib/painel/                 sessão, leituras, validação (zod) e fotos do painel
+  lib/qr/pdf.ts               PDF A4 com QR em vetor, 4 cartões por folha
   lib/painel.ts               sessão e loja do usuário (camada de acesso)
   lib/supabase/               clientes: servidor (com sessão) e público (sem sessão)
   app/[slug]/                 cardápio público da loja (_componentes: item, carrinho, folhas)
   app/entrar/                 login
-  app/painel/                 painel do dono
+  app/painel/                 painel do dono: cardapio/, loja/, qr/, nova-senha/
+  app/auth/confirmar/         destino dos links de e-mail (recuperação de senha)
 ```
 
 ## Como rodar
@@ -64,7 +67,11 @@ seed (`src/lib/cardapio-exemplo.ts`) e as outras lojas respondem "não encontrad
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. A chave secreta é usada
    só no servidor, para gravar os pedidos.
 3. No Supabase, em Authentication › URL Configuration, coloque a URL da Vercel em
-   *Site URL*.
+   *Site URL* e adicione `https://<seu-domínio>/auth/confirmar` (e
+   `http://localhost:3000/auth/confirmar` para testes) em *Redirect URLs*. Sem isso, o link
+   de recuperação de senha não volta para o painel.
+4. O envio de e-mail padrão do Supabase tem limite baixo de mensagens por hora. Antes do
+   piloto, configure um SMTP próprio em Authentication › Emails.
 
 A Vercel cuida do HTTPS. Para cobrar das lojas, confira os termos do plano: o plano
 gratuito (Hobby) é para uso não comercial.
@@ -91,6 +98,14 @@ gratuito (Hobby) é para uso não comercial.
 - **Carrinho:** `lib/carrinho` não conhece WhatsApp, mesa nem cardápio. Fica no
   `localStorage` por loja (vale 24 h) e, ao abrir a página, é conferido com o cardápio
   atual: atualiza preços e remove o que esgotou, com aviso ao cliente.
+- **Painel:** cada ação confere a sessão e a loja do usuário, valida com zod, grava com
+  a sessão do dono (a RLS barra outra loja) e chama `updateTag` com a tag da loja: o
+  cardápio público e o painel mostram a mudança na hora.
+- **Fotos:** reduzidas no navegador (até 1200 px, WebP; JPEG se o navegador não gerar
+  WebP) e enviadas direto ao Storage, na pasta da loja. Foto trocada ou item excluído
+  apaga o arquivo antigo.
+- **QR code:** `/painel/qr/pdf` gera o PDF no servidor (QR geral ou mesas `?de=1&ate=12`);
+  o QR é desenhado em vetor para imprimir nítido.
 - **Aberto/fechado** é calculado no navegador, para o cardápio continuar em cache.
 - O endereço da loja (`slug`) não pode usar nomes de rotas do app (`painel`, `entrar`…).
 
@@ -102,6 +117,6 @@ gratuito (Hobby) é para uso não comercial.
 | `npm run build` | Build de produção |
 | `npm run typecheck` | Gera os tipos de rota e roda o TypeScript |
 | `npm run lint` | ESLint |
-| `npm test` | Testes unitários (Vitest): preços, carrinho, horários, pedido e mensagem |
+| `npm test` | Testes unitários (Vitest): preços, carrinho, horários, pedido, mensagem, validação do painel e PDF |
 | `npm run criar-dono -- <slug> <email> <senha>` | Cria o login do dono e liga à loja |
 | `npm run db:push` | Aplica as migrações no projeto Supabase vinculado |

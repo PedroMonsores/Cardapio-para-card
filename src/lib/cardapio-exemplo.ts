@@ -48,7 +48,9 @@ export const CARDAPIO_EXEMPLO: Cardapio = {
       { dia: 6, abre: "18:00", fecha: "23:59" },
       { dia: 0, abre: "17:00", fecha: "23:00" },
     ],
-    aberta_manual: null,
+    // Sempre aberta na vitrine: quem visita de dia precisa conseguir ir até o checkout.
+    // O seed do banco mantém o horário normal.
+    aberta_manual: true,
     pedido_minimo_centavos: 2000,
     formas_pagamento: ["pix", "dinheiro", "cartao"],
     chave_pix: "pix@lojademo.com.br",

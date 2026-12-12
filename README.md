@@ -1,5 +1,7 @@
 # Cardápio digital com pedido pelo WhatsApp
 
+**Demo:** https://cardapio-portifolio.vercel.app · [loja de demonstração](https://cardapio-portifolio.vercel.app/demo) · [pedido na mesa 7](https://cardapio-portifolio.vercel.app/demo?mesa=7)
+
 Cardápio aberto por link ou QR code: o cliente monta o pedido num carrinho e envia ao
 estabelecimento pelo WhatsApp com a mensagem pronta. O dono mantém itens, preços e
 esgotados num painel pelo celular. Várias lojas no mesmo sistema.
@@ -9,8 +11,8 @@ Supabase (Postgres, Auth, Storage, RLS) · Vercel.
 
 ## Vitrine
 
-A versão pública roda sem banco: a loja `/demo` usa dados locais, e o pedido abre o
-WhatsApp com a mensagem pronta (para um número fictício, sem gravar). O painel exige login
+A versão pública roda sem banco: a loja `/demo` usa dados locais, fica sempre aberta e o
+pedido abre o WhatsApp com a mensagem pronta (para um número fictício, sem gravar). O painel exige login
 e aparece em capturas com dados de exemplo. Para publicar assim, importe o repositório na
 Vercel sem nenhuma variável de ambiente.
 

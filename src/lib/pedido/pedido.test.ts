@@ -71,7 +71,8 @@ describe("calcularPedido", () => {
   });
 
   it("recusa loja fechada, sem tamanho obrigatório e troco menor que o total", () => {
-    expect(calcularPedido(CARDAPIO_EXEMPLO, base(), FECHADA)).toMatchObject({ ok: false, mensagem: "A loja está fechada. Abre hoje às 18:00." });
+    const seguindoHorario: Cardapio = { ...CARDAPIO_EXEMPLO, loja: { ...CARDAPIO_EXEMPLO.loja, aberta_manual: null } };
+    expect(calcularPedido(seguindoHorario, base(), FECHADA)).toMatchObject({ ok: false, mensagem: "A loja está fechada. Abre hoje às 18:00." });
 
     const semTamanho = base();
     semTamanho.linhas[0].opcaoIds = [opcao("Açaí no copo", "Morango")];
@@ -99,6 +100,10 @@ describe("calcularPedido", () => {
 
     const soPix: Cardapio = { ...CARDAPIO_EXEMPLO, loja: { ...CARDAPIO_EXEMPLO.loja, formas_pagamento: ["pix"] } };
     expect(calcularPedido(soPix, base(), ABERTA)).toMatchObject({ ok: false, tipo: "invalido" });
+  });
+
+  it("aceita pedido fora do horário na loja demo da vitrine (sempre aberta)", () => {
+    expect(calcularPedido(CARDAPIO_EXEMPLO, base(), FECHADA).ok).toBe(true);
   });
 });
 

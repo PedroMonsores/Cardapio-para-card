@@ -225,7 +225,7 @@ export function ConteudoCheckout({
             ))}
           </div>
           {pagamento === "pix" && loja.chave_pix && (
-            <p className="mt-2 text-sm text-zinc-600">A chave Pix vai na mensagem do pedido.</p>
+            <p className="mt-2 text-sm text-zinc-600">Ao finalizar, você recebe o Pix copia e cola com o valor do pedido.</p>
           )}
           {pagamento === "dinheiro" && (
             <div className="mt-3">

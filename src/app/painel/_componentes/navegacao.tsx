@@ -17,8 +17,8 @@ export function Navegacao() {
 }
 
 /** Versão sem destaque, usada enquanto a rota atual não é conhecida. */
-export function NavegacaoEstatica() {
-  return <ListaAbas ativa={() => false} />;
+export function NavegacaoEstatica({ ativa }: { ativa?: string }) {
+  return <ListaAbas ativa={(href) => href === ativa} />;
 }
 
 function ListaAbas({ ativa }: { ativa: (href: string) => boolean }) {

@@ -23,6 +23,11 @@ export async function MetricasPiloto({ lojaId }: { lojaId: string }) {
     { titulo: "Últimos 30 dias", m: calcularMetricas(pedidos, visitas) },
   ];
 
+  return <PainelMetricas janelas={janelas} />;
+}
+
+/** Parte visual das métricas, separada da leitura de dados (também usada nas capturas da vitrine). */
+export function PainelMetricas({ janelas }: { janelas: { titulo: string; m: Metricas }[] }) {
   return (
     <section className="space-y-3">
       <div>

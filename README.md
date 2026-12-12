@@ -7,6 +7,21 @@ esgotados num painel pelo celular. Várias lojas no mesmo sistema.
 **Stack:** Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS ·
 Supabase (Postgres, Auth, Storage, RLS) · Vercel.
 
+## Vitrine
+
+A versão pública roda sem banco: a loja `/demo` usa dados locais, e o pedido abre o
+WhatsApp com a mensagem pronta (para um número fictício, sem gravar). O painel exige login
+e aparece em capturas com dados de exemplo. Para publicar assim, importe o repositório na
+Vercel sem nenhuma variável de ambiente.
+
+**Como o cliente pede**
+
+<img src="docs/vitrine/cliente-1-cardapio.webp" width="160" alt="Cardápio"> <img src="docs/vitrine/cliente-2-item.webp" width="160" alt="Item com opções"> <img src="docs/vitrine/cliente-3-carrinho.webp" width="160" alt="Carrinho"> <img src="docs/vitrine/cliente-4-checkout.webp" width="160" alt="Checkout"> <img src="docs/vitrine/cliente-5-pix.webp" width="160" alt="Pix copia e cola">
+
+**Painel do dono** (dados de exemplo)
+
+<img src="docs/vitrine/painel-metricas.webp" width="160" alt="Métricas"> <img src="docs/vitrine/painel-pedidos.webp" width="160" alt="Pedidos"> <img src="docs/vitrine/painel-cardapio.webp" width="160" alt="Cardápio no painel"> <img src="docs/vitrine/painel-item.webp" width="160" alt="Edição de item"> <img src="docs/vitrine/painel-loja.webp" width="160" alt="Configurações da loja"> <img src="docs/vitrine/painel-qr.webp" width="160" alt="QR code">
+
 ## Estado do projeto
 
 | Fase | Conteúdo | Situação |

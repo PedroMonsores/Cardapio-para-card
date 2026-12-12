@@ -13,7 +13,7 @@ Supabase (Postgres, Auth, Storage, RLS) · Vercel.
 | --- | --- | --- |
 | 1. Fundação | Modelo de dados, RLS por loja, login, rotas por loja, deploy | Código pronto; falta criar o projeto no Supabase e o deploy |
 | 2. Cardápio e carrinho | Interface do cardápio, busca, opções e adicionais, carrinho salvo no navegador | Pronta (RF-01 a RF-14) |
-| 3. Checkout e WhatsApp | Checkout, recálculo no servidor, mensagem `wa.me` | — |
+| 3. Checkout e WhatsApp | Entrega, retirada ou mesa, pagamento, recálculo no servidor, pedido numerado, mensagem `wa.me` | Pronta (RF-15 a RF-21) |
 | 4. Painel e QR code | Edição de itens, fotos, esgotado, QR em PDF | — |
 | 5. Piloto | Uma loja real por 30 dias | — |
 
@@ -29,6 +29,7 @@ src/
   lib/cardapio.ts             leitura pública do cardápio, em cache por loja
   lib/carrinho/               preços e carrinho em funções puras (reaproveitados na loja virtual)
   lib/horario.ts              aberto/fechado no fuso America/Maceio
+  lib/pedido/                 recálculo do pedido no servidor e mensagem do WhatsApp
   lib/painel.ts               sessão e loja do usuário (camada de acesso)
   lib/supabase/               clientes: servidor (com sessão) e público (sem sessão)
   app/[slug]/                 cardápio público da loja (_componentes: item, carrinho, folhas)
@@ -59,9 +60,9 @@ seed (`src/lib/cardapio-exemplo.ts`) e as outras lojas respondem "não encontrad
 ## Deploy na Vercel
 
 1. Suba o repositório para o GitHub e importe na Vercel.
-2. Em Settings › Environment Variables, cadastre `NEXT_PUBLIC_SUPABASE_URL` e
-   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. A `SUPABASE_SECRET_KEY` só é necessária no
-   servidor quando a Fase 3 gravar pedidos.
+2. Em Settings › Environment Variables, cadastre `NEXT_PUBLIC_SUPABASE_URL`,
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. A chave secreta é usada
+   só no servidor, para gravar os pedidos.
 3. No Supabase, em Authentication › URL Configuration, coloque a URL da Vercel em
    *Site URL*.
 
@@ -73,8 +74,16 @@ gratuito (Hobby) é para uso não comercial.
 - **Multi-loja com RLS:** toda tabela tem `loja_id`; as políticas usam `eh_membro()`.
   Chaves compostas impedem, por exemplo, um item apontar para a categoria de outra loja.
 - **Dinheiro em centavos** (inteiros), para não errar arredondamento.
-- **Pedidos** só são gravados pelo servidor (Fase 3), que recalcula os preços. A
-  numeração (#1, #2…) é por loja e feita por trigger.
+- **Pedidos:** o navegador manda só ids, quantidades e o total que o cliente viu. O
+  servidor relê o cardápio sem cache, recalcula tudo, confere horário, pedido mínimo e
+  troco, e só então grava com a chave secreta. Se o total não bater (preço mudou ou foi
+  adulterado), o carrinho volta corrigido com aviso. A numeração (#1, #2…) é por loja,
+  feita por trigger.
+- **WhatsApp:** a mensagem é montada no servidor (`lib/pedido/mensagem.ts`) e aberta por
+  `https://wa.me/<número>?text=…`, sem API paga. Sem Supabase, o pedido sai como
+  "demonstração" e não é gravado.
+- **Mesa:** o QR da mesa abre `/<loja>?mesa=7`; o checkout preenche a mesa e não pede
+  endereço.
 - **Cache:** o cardápio público usa `"use cache"` com a tag `loja:<slug>`. O painel vai
   chamar `updateTag` ao salvar, e o cliente vê a mudança na hora.
 - **Sessão:** só o painel e o login passam pelo `proxy.ts`. Com Cache Components, a
@@ -93,6 +102,6 @@ gratuito (Hobby) é para uso não comercial.
 | `npm run build` | Build de produção |
 | `npm run typecheck` | Gera os tipos de rota e roda o TypeScript |
 | `npm run lint` | ESLint |
-| `npm test` | Testes unitários (Vitest): preços, carrinho e horários |
+| `npm test` | Testes unitários (Vitest): preços, carrinho, horários, pedido e mensagem |
 | `npm run criar-dono -- <slug> <email> <senha>` | Cria o login do dono e liga à loja |
 | `npm run db:push` | Aplica as migrações no projeto Supabase vinculado |

@@ -42,15 +42,22 @@ function ordenar(categorias: Categoria[]): Categoria[] {
 }
 
 /**
- * Cardápio público de uma loja ativa, ou null se não existir.
- * Fica em cache até o painel invalidar a tag da loja.
- * A RLS já esconde categorias e itens ocultos para quem não é membro.
+ * Cardápio público de uma loja ativa, ou null se não existir. Em cache, para a página.
+ * O painel invalida a tag da loja ao salvar (Fase 4); até lá, o cache dura poucos minutos
+ * para edições feitas direto no Supabase aparecerem logo.
  */
 export async function buscarCardapio(slug: string): Promise<Cardapio | null> {
   "use cache";
   cacheTag(tagDaLoja(slug));
-  cacheLife("days");
+  cacheLife("minutes");
+  return carregarCardapio(slug);
+}
 
+/**
+ * Mesmo cardápio, sem cache: usado no checkout, que precisa dos preços e esgotados de agora.
+ * A RLS já esconde categorias e itens ocultos para quem não é membro.
+ */
+export async function carregarCardapio(slug: string): Promise<Cardapio | null> {
   if (!supabaseConfigurado()) return slug === CARDAPIO_EXEMPLO.loja.slug ? CARDAPIO_EXEMPLO : null;
 
   const { data, error } = await criarClientePublico()

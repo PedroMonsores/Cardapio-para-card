@@ -7,7 +7,9 @@ import { gruposAtendiveis, precoMinimo, quantidadeTotal, subtotal } from "@/lib/
 import type { Aviso, ItemNoCatalogo } from "@/lib/carrinho/carrinho";
 import { conferirCarrinho, useCarrinho } from "@/lib/carrinho/use-carrinho";
 import type { Cardapio, Categoria, Item } from "@/lib/tipos";
+import type { RespostaPedido } from "../actions";
 import { ConteudoCarrinho, ListaAvisos } from "./conteudo-carrinho";
+import { ConteudoCheckout } from "./conteudo-checkout";
 import { ConteudoItem } from "./conteudo-item";
 import { Folha } from "./folha";
 import { FotoItem } from "./foto-item";
@@ -23,6 +25,9 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
   const [itemAberto, setItemAberto] = useState<Item | null>(null);
   const [carrinhoAberto, setCarrinhoAberto] = useState(false);
   const [avisos, setAvisos] = useState<Aviso[]>([]);
+  const [etapa, setEtapa] = useState<Etapa>({ tipo: "carrinho" });
+  const [mensagemCarrinho, setMensagemCarrinho] = useState<string | null>(null);
+  const mesa = useMesa();
 
   const catalogo = useMemo(() => montarCatalogo(categorias), [categorias]);
 
@@ -38,10 +43,40 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
   const quantidade = quantidadeTotal(carrinho.linhas);
   const faltaParaMinimo = Math.max(0, loja.pedido_minimo_centavos - total);
 
+  function fecharCarrinho() {
+    setCarrinhoAberto(false);
+    setAvisos([]);
+    setMensagemCarrinho(null);
+    setEtapa({ tipo: "carrinho" });
+  }
+
+  function aoEnviar(resposta: Extract<RespostaPedido, { ok: true }>) {
+    carrinho.limpar();
+    setEtapa({ tipo: "enviado", numero: resposta.numero, link: resposta.link });
+    // Abre a conversa com a loja já com a mensagem (RF-20).
+    window.location.assign(resposta.link);
+  }
+
+  // O servidor achou preço diferente ou item esgotado: corrige o carrinho e volta para ele.
+  function aoCarrinhoDesatualizado(resposta: Extract<RespostaPedido, { tipo: "carrinho" }>) {
+    const encontrados = conferirCarrinho(chave, (id) => {
+      if (!(id in resposta.itens)) return catalogo.get(id) ?? null;
+      const atual = resposta.itens[id];
+      return atual ? { ...atual, opcoes: new Map(atual.opcoes) } : null;
+    });
+    setAvisos(encontrados);
+    setMensagemCarrinho(
+      encontrados.length > 0
+        ? resposta.mensagem
+        : "Os valores da loja mudaram. Recarregue a página e confira o pedido.",
+    );
+    setEtapa({ tipo: "carrinho" });
+  }
+
   return (
     <>
       <main className="mx-auto w-full max-w-2xl pb-32">
-        <Cabecalho loja={loja} status={status} />
+        <Cabecalho loja={loja} status={status} mesa={mesa} />
 
         <div className="sticky top-0 z-10 border-b border-zinc-100 bg-white/95 backdrop-blur">
           <div className="px-4 pt-3">
@@ -122,23 +157,51 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
 
       <Folha
         aberta={carrinhoAberto}
-        aoFechar={() => {
-          setCarrinhoAberto(false);
-          setAvisos([]);
-        }}
-        titulo="Seu pedido"
+        aoFechar={fecharCarrinho}
+        titulo={etapa.tipo === "carrinho" ? "Seu pedido" : etapa.tipo === "checkout" ? "Finalizar pedido" : "Pedido pronto"}
         rodape={
+          etapa.tipo === "carrinho" &&
           carrinho.linhas.length > 0 && (
-            <RodapeCarrinho total={total} faltaParaMinimo={faltaParaMinimo} minimo={loja.pedido_minimo_centavos} status={status} />
+            <RodapeCarrinho
+              total={total}
+              faltaParaMinimo={faltaParaMinimo}
+              minimo={loja.pedido_minimo_centavos}
+              status={status}
+              aoContinuar={() => {
+                setAvisos([]);
+                setMensagemCarrinho(null);
+                setEtapa({ tipo: "checkout" });
+              }}
+            />
           )
         }
       >
-        <ConteudoCarrinho
-          linhas={carrinho.linhas}
-          avisos={avisos}
-          aoAlterarQuantidade={carrinho.alterarQuantidade}
-          aoRemover={carrinho.remover}
-        />
+        {etapa.tipo === "carrinho" && (
+          <>
+            {mensagemCarrinho && (
+              <p role="alert" className="mx-5 mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{mensagemCarrinho}</p>
+            )}
+            <ConteudoCarrinho
+              linhas={carrinho.linhas}
+              avisos={avisos}
+              aoAlterarQuantidade={carrinho.alterarQuantidade}
+              aoRemover={carrinho.remover}
+            />
+          </>
+        )}
+        {etapa.tipo === "checkout" && (
+          <ConteudoCheckout
+            cardapio={cardapio}
+            linhas={carrinho.linhas}
+            subtotalCentavos={total}
+            mesa={mesa}
+            aoEnviar={aoEnviar}
+            aoCarrinhoDesatualizado={aoCarrinhoDesatualizado}
+          />
+        )}
+        {etapa.tipo === "enviado" && (
+          <PedidoPronto numero={etapa.numero} link={etapa.link} aoVoltar={fecharCarrinho} />
+        )}
       </Folha>
 
       {avisos.length > 0 && !carrinhoAberto && quantidade === 0 && (
@@ -152,7 +215,7 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
 
 // ---------------------------------------------------------------------------
 
-function Cabecalho({ loja, status }: { loja: Cardapio["loja"]; status: StatusLoja | null }) {
+function Cabecalho({ loja, status, mesa }: { loja: Cardapio["loja"]; status: StatusLoja | null; mesa: string | null }) {
   return (
     <header className="flex items-center gap-4 px-4 pt-6 pb-4">
       <FotoItem url={loja.logo_url} nome={loja.nome} className="size-16 shrink-0 rounded-2xl" sizes="64px" />
@@ -175,8 +238,12 @@ function Cabecalho({ loja, status }: { loja: Cardapio["loja"]; status: StatusLoj
             </>
           )}
         </p>
-        {loja.pedido_minimo_centavos > 0 && (
-          <p className="text-sm text-zinc-500">Pedido mínimo {formatarReais(loja.pedido_minimo_centavos)}</p>
+        {mesa ? (
+          <p className="mt-1 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm font-medium text-emerald-800">Mesa {mesa}</p>
+        ) : (
+          loja.pedido_minimo_centavos > 0 && (
+            <p className="text-sm text-zinc-500">Pedido mínimo {formatarReais(loja.pedido_minimo_centavos)}</p>
+          )
         )}
       </div>
     </header>
@@ -285,11 +352,13 @@ function RodapeCarrinho({
   faltaParaMinimo,
   minimo,
   status,
+  aoContinuar,
 }: {
   total: number;
   faltaParaMinimo: number;
   minimo: number;
   status: StatusLoja | null;
+  aoContinuar: () => void;
 }) {
   const fechada = status !== null && !status.aberta;
   let bloqueio: string | null = null;
@@ -310,14 +379,12 @@ function RodapeCarrinho({
       {bloqueio && <p className="rounded-xl bg-zinc-100 px-3 py-2 text-sm text-zinc-700">{bloqueio}</p>}
       <button
         type="button"
-        disabled
-        className="h-12 w-full rounded-xl bg-emerald-600 font-medium text-white disabled:bg-zinc-300"
+        onClick={aoContinuar}
+        disabled={bloqueio !== null || status === null}
+        className="h-12 w-full rounded-xl bg-emerald-600 font-medium text-white hover:bg-emerald-700 disabled:bg-zinc-300"
       >
         Continuar
       </button>
-      <p className="text-center text-xs text-zinc-500">
-        Entrega, pagamento e envio pelo WhatsApp entram na Fase 3.
-      </p>
     </div>
   );
 }
@@ -364,6 +431,48 @@ function filtrar(categorias: Categoria[], busca: string): Categoria[] {
       ),
     }))
     .filter((categoria) => categoria.itens.length > 0);
+}
+
+function PedidoPronto({ numero, link, aoVoltar }: { numero: number | null; link: string; aoVoltar: () => void }) {
+  return (
+    <div className="space-y-4 px-5 py-8 text-center">
+      <p className="text-2xl font-semibold">
+        {numero === null ? "Pedido de demonstração pronto" : `Pedido #${String(numero).padStart(4, "0")} pronto`}
+      </p>
+      <p className="text-zinc-600">
+        Abrimos o WhatsApp com a mensagem do pedido. <strong>Toque em enviar</strong> para a loja receber.
+      </p>
+      <a
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex h-12 w-full items-center justify-center rounded-xl bg-emerald-600 font-medium text-white hover:bg-emerald-700"
+      >
+        Abrir o WhatsApp de novo
+      </a>
+      <button type="button" onClick={aoVoltar} className="h-12 w-full rounded-xl border border-zinc-300 font-medium hover:bg-zinc-50">
+        Voltar ao cardápio
+      </button>
+    </div>
+  );
+}
+
+type Etapa = { tipo: "carrinho" } | { tipo: "checkout" } | { tipo: "enviado"; numero: number | null; link: string };
+
+// ---------------------------------------------------------------------------
+// Mesa: o QR code da mesa abre /<loja>?mesa=7 (RF-15). Lido no navegador para a página continuar em cache.
+
+const nadaAssinar = () => () => {};
+
+function useMesa(): string | null {
+  return useSyncExternalStore(
+    nadaAssinar,
+    () => {
+      const mesa = new URLSearchParams(window.location.search).get("mesa")?.trim() ?? "";
+      return /^[\p{L}\p{N} -]{1,10}$/u.test(mesa) ? mesa : null;
+    },
+    () => null,
+  );
 }
 
 // ---------------------------------------------------------------------------

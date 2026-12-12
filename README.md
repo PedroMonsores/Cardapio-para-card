@@ -1,0 +1,91 @@
+# Cardápio digital com pedido pelo WhatsApp
+
+Cardápio aberto por link ou QR code: o cliente monta o pedido num carrinho e envia ao
+estabelecimento pelo WhatsApp com a mensagem pronta. O dono mantém itens, preços e
+esgotados num painel pelo celular. Várias lojas no mesmo sistema.
+
+**Stack:** Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS ·
+Supabase (Postgres, Auth, Storage, RLS) · Vercel.
+
+## Estado do projeto
+
+| Fase | Conteúdo | Situação |
+| --- | --- | --- |
+| 1. Fundação | Modelo de dados, RLS por loja, login, rotas por loja, deploy | Código pronto; falta criar o projeto no Supabase e o deploy |
+| 2. Cardápio e carrinho | Interface do cardápio, opções, carrinho | — |
+| 3. Checkout e WhatsApp | Checkout, recálculo no servidor, mensagem `wa.me` | — |
+| 4. Painel e QR code | Edição de itens, fotos, esgotado, QR em PDF | — |
+| 5. Piloto | Uma loja real por 30 dias | — |
+
+## Estrutura
+
+```
+supabase/
+  migrations/…_fundacao.sql   tabelas, RLS, numeração de pedidos, bucket de fotos
+  seed.sql                    loja "demo" com açaí, hambúrgueres, bebidas e bairros
+scripts/criar-dono.mjs        cria o login do dono e liga à loja
+src/
+  proxy.ts                    renova a sessão e protege /painel
+  lib/cardapio.ts             leitura pública do cardápio, em cache por loja
+  lib/painel.ts               sessão e loja do usuário (camada de acesso)
+  lib/supabase/               clientes: servidor (com sessão) e público (sem sessão)
+  app/[slug]/                 cardápio público da loja
+  app/entrar/                 login
+  app/painel/                 painel do dono
+```
+
+## Como rodar
+
+1. Crie um projeto em [supabase.com](https://supabase.com).
+2. Aplique o banco. Escolha uma opção:
+   - **SQL Editor do Supabase:** cole e rode `supabase/migrations/20261212000000_fundacao.sql` e depois `supabase/seed.sql`.
+   - **CLI:** `npx supabase login`, `npx supabase link --project-ref <ref>`, `npm run db:push`; depois rode o `seed.sql` no SQL Editor.
+3. Copie `.env.example` para `.env.local` e preencha com as chaves do projeto
+   (Project Settings › API Keys).
+4. Instale e crie o login do dono da loja demo:
+   ```bash
+   npm install
+   npm run criar-dono -- demo voce@exemplo.com uma-senha-forte
+   ```
+5. Rode `npm run dev` e abra:
+   - `http://localhost:3000/demo`: cardápio público
+   - `http://localhost:3000/entrar`: login do painel
+
+Sem `.env.local`, o app sobe e faz build mesmo assim; as páginas de loja respondem
+"não encontrada".
+
+## Deploy na Vercel
+
+1. Suba o repositório para o GitHub e importe na Vercel.
+2. Em Settings › Environment Variables, cadastre `NEXT_PUBLIC_SUPABASE_URL` e
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. A `SUPABASE_SECRET_KEY` só é necessária no
+   servidor quando a Fase 3 gravar pedidos.
+3. No Supabase, em Authentication › URL Configuration, coloque a URL da Vercel em
+   *Site URL*.
+
+A Vercel cuida do HTTPS. Para cobrar das lojas, confira os termos do plano: o plano
+gratuito (Hobby) é para uso não comercial.
+
+## Decisões técnicas
+
+- **Multi-loja com RLS:** toda tabela tem `loja_id`; as políticas usam `eh_membro()`.
+  Chaves compostas impedem, por exemplo, um item apontar para a categoria de outra loja.
+- **Dinheiro em centavos** (inteiros), para não errar arredondamento.
+- **Pedidos** só são gravados pelo servidor (Fase 3), que recalcula os preços. A
+  numeração (#1, #2…) é por loja e feita por trigger.
+- **Cache:** o cardápio público usa `"use cache"` com a tag `loja:<slug>`. O painel vai
+  chamar `updateTag` ao salvar, e o cliente vê a mudança na hora.
+- **Sessão:** só o painel e o login passam pelo `proxy.ts`. Com Cache Components, a
+  leitura de cookies fica dentro de `<Suspense>`.
+- O endereço da loja (`slug`) não pode usar nomes de rotas do app (`painel`, `entrar`…).
+
+## Scripts
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm run typecheck` | Gera os tipos de rota e roda o TypeScript |
+| `npm run lint` | ESLint |
+| `npm run criar-dono -- <slug> <email> <senha>` | Cria o login do dono e liga à loja |
+| `npm run db:push` | Aplica as migrações no projeto Supabase vinculado |

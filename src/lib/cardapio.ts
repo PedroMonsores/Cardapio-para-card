@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { criarClientePublico } from "./supabase/publico";
 import { supabaseConfigurado } from "./supabase/config";
+import { CARDAPIO_EXEMPLO } from "./cardapio-exemplo";
 import type { Cardapio, Categoria } from "./tipos";
 
 /** Tag de cache do cardápio de uma loja. O painel chama updateTag com ela ao salvar. */
@@ -50,7 +51,7 @@ export async function buscarCardapio(slug: string): Promise<Cardapio | null> {
   cacheTag(tagDaLoja(slug));
   cacheLife("days");
 
-  if (!supabaseConfigurado()) return null;
+  if (!supabaseConfigurado()) return slug === CARDAPIO_EXEMPLO.loja.slug ? CARDAPIO_EXEMPLO : null;
 
   const { data, error } = await criarClientePublico()
     .from("lojas")

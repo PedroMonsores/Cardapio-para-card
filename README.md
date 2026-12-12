@@ -12,7 +12,7 @@ Supabase (Postgres, Auth, Storage, RLS) · Vercel.
 | Fase | Conteúdo | Situação |
 | --- | --- | --- |
 | 1. Fundação | Modelo de dados, RLS por loja, login, rotas por loja, deploy | Código pronto; falta criar o projeto no Supabase e o deploy |
-| 2. Cardápio e carrinho | Interface do cardápio, opções, carrinho | — |
+| 2. Cardápio e carrinho | Interface do cardápio, busca, opções e adicionais, carrinho salvo no navegador | Pronta (RF-01 a RF-14) |
 | 3. Checkout e WhatsApp | Checkout, recálculo no servidor, mensagem `wa.me` | — |
 | 4. Painel e QR code | Edição de itens, fotos, esgotado, QR em PDF | — |
 | 5. Piloto | Uma loja real por 30 dias | — |
@@ -27,9 +27,11 @@ scripts/criar-dono.mjs        cria o login do dono e liga à loja
 src/
   proxy.ts                    renova a sessão e protege /painel
   lib/cardapio.ts             leitura pública do cardápio, em cache por loja
+  lib/carrinho/               preços e carrinho em funções puras (reaproveitados na loja virtual)
+  lib/horario.ts              aberto/fechado no fuso America/Maceio
   lib/painel.ts               sessão e loja do usuário (camada de acesso)
   lib/supabase/               clientes: servidor (com sessão) e público (sem sessão)
-  app/[slug]/                 cardápio público da loja
+  app/[slug]/                 cardápio público da loja (_componentes: item, carrinho, folhas)
   app/entrar/                 login
   app/painel/                 painel do dono
 ```
@@ -51,8 +53,8 @@ src/
    - `http://localhost:3000/demo`: cardápio público
    - `http://localhost:3000/entrar`: login do painel
 
-Sem `.env.local`, o app sobe e faz build mesmo assim; as páginas de loja respondem
-"não encontrada".
+Sem `.env.local`, o app sobe e faz build mesmo assim: `/demo` usa uma cópia local do
+seed (`src/lib/cardapio-exemplo.ts`) e as outras lojas respondem "não encontrada".
 
 ## Deploy na Vercel
 
@@ -77,6 +79,10 @@ gratuito (Hobby) é para uso não comercial.
   chamar `updateTag` ao salvar, e o cliente vê a mudança na hora.
 - **Sessão:** só o painel e o login passam pelo `proxy.ts`. Com Cache Components, a
   leitura de cookies fica dentro de `<Suspense>`.
+- **Carrinho:** `lib/carrinho` não conhece WhatsApp, mesa nem cardápio. Fica no
+  `localStorage` por loja (vale 24 h) e, ao abrir a página, é conferido com o cardápio
+  atual: atualiza preços e remove o que esgotou, com aviso ao cliente.
+- **Aberto/fechado** é calculado no navegador, para o cardápio continuar em cache.
 - O endereço da loja (`slug`) não pode usar nomes de rotas do app (`painel`, `entrar`…).
 
 ## Scripts
@@ -87,5 +93,6 @@ gratuito (Hobby) é para uso não comercial.
 | `npm run build` | Build de produção |
 | `npm run typecheck` | Gera os tipos de rota e roda o TypeScript |
 | `npm run lint` | ESLint |
+| `npm test` | Testes unitários (Vitest): preços, carrinho e horários |
 | `npm run criar-dono -- <slug> <email> <senha>` | Cria o login do dono e liga à loja |
 | `npm run db:push` | Aplica as migrações no projeto Supabase vinculado |

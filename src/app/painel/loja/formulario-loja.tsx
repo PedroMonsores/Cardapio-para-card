@@ -41,6 +41,7 @@ export function FormularioLoja({ loja }: { loja: ConfigDaLoja }) {
   const [pedidoMinimo, setPedidoMinimo] = useState(centavosParaCampo(loja.pedido_minimo_centavos));
   const [formas, setFormas] = useState<FormaPagamento[]>(loja.formas_pagamento);
   const [chavePix, setChavePix] = useState(loja.chave_pix ?? "");
+  const [cidade, setCidade] = useState(loja.cidade);
   const [bairros, setBairros] = useState<BairroEditavel[]>(
     loja.bairros.map((b) => ({ chave: b.id, id: b.id, nome: b.nome, taxa: centavosParaCampo(b.taxa_centavos) })),
   );
@@ -77,6 +78,7 @@ export function FormularioLoja({ loja }: { loja: ConfigDaLoja }) {
         pedidoMinimoCentavos: minimo,
         formasPagamento: formas,
         chavePix,
+        cidade,
         abertaManual: abertaManual === "horario" ? null : abertaManual === "aberta",
         horarios,
       });
@@ -184,9 +186,17 @@ export function FormularioLoja({ loja }: { loja: ConfigDaLoja }) {
           </div>
         </fieldset>
         {formas.includes("pix") && (
-          <Campo rotulo="Chave Pix (vai na mensagem do pedido)">
-            <input value={chavePix} onChange={(e) => setChavePix(e.target.value)} maxLength={120} className={estilo} />
-          </Campo>
+          <>
+            <Campo rotulo="Chave Pix">
+              <input value={chavePix} onChange={(e) => setChavePix(e.target.value)} maxLength={120} className={estilo} />
+              <span className="mt-1 block text-xs text-zinc-500">
+                O cliente recebe um Pix copia e cola com o valor do pedido. Se a chave for telefone, use +55 e o DDD: +5582999999999.
+              </span>
+            </Campo>
+            <Campo rotulo="Cidade (aparece no Pix)">
+              <input value={cidade} onChange={(e) => setCidade(e.target.value)} maxLength={40} className={estilo} />
+            </Campo>
+          </>
         )}
       </Secao>
 

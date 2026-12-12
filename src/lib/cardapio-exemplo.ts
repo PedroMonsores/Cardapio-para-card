@@ -52,6 +52,7 @@ export const CARDAPIO_EXEMPLO: Cardapio = {
     pedido_minimo_centavos: 2000,
     formas_pagamento: ["pix", "dinheiro", "cartao"],
     chave_pix: "pix@lojademo.com.br",
+    cidade: "Maceió",
   },
   categorias: [
     {

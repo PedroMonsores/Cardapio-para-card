@@ -19,6 +19,7 @@ export type ConfigDaLoja = {
   pedido_minimo_centavos: number;
   formas_pagamento: FormaPagamento[];
   chave_pix: string | null;
+  cidade: string;
   bairros: Bairro[];
 };
 
@@ -78,7 +79,7 @@ export async function carregarConfigDaLoja(lojaId: string): Promise<ConfigDaLoja
     .from("lojas")
     .select(
       `id, slug, nome, logo_url, whatsapp, horarios, aberta_manual, pedido_minimo_centavos,
-       formas_pagamento, chave_pix, bairros ( id, nome, taxa_centavos )`,
+       formas_pagamento, chave_pix, cidade, bairros ( id, nome, taxa_centavos )`,
     )
     .eq("id", lojaId)
     .single();
@@ -104,4 +105,55 @@ export async function carregarDadosDeMetricas(lojaId: string, desdeDia: string) 
     pedidos: pedidos.data as { criado_em: string; total_centavos: number; duracao_segundos: number | null }[],
     visitas: visitas.data as { dia: string; visitas: number }[],
   };
+}
+
+export type PedidoDoPainel = {
+  id: string;
+  numero: number;
+  criado_em: string;
+  tipo: "entrega" | "retirada" | "mesa";
+  mesa: string | null;
+  cliente_nome: string;
+  endereco: { rua: string; numero: string; complemento: string; referencia: string } | null;
+  bairro_nome: string | null;
+  pagamento: "pix" | "dinheiro" | "cartao";
+  troco_para_centavos: number | null;
+  subtotal_centavos: number;
+  taxa_centavos: number;
+  total_centavos: number;
+  anonimizado_em: string | null;
+  itens: {
+    nome: string;
+    quantidade: number;
+    total_centavos: number;
+    observacao: string;
+    opcoes: { grupo: string; nome: string; preco_extra_centavos: number }[];
+  }[];
+};
+
+const CAMPOS_PEDIDO = `id, numero, criado_em, tipo, mesa, cliente_nome, endereco, bairro_nome, pagamento,
+  troco_para_centavos, subtotal_centavos, taxa_centavos, total_centavos, anonimizado_em, itens`;
+
+/** Pedidos de um dia (AAAA-MM-DD, fuso de Maceió), do mais novo para o mais antigo. */
+export async function carregarPedidosDoDia(lojaId: string, dia: string): Promise<PedidoDoPainel[]> {
+  const supabase = await criarClienteServidor();
+  const inicio = new Date(`${dia}T00:00:00-03:00`);
+  const fim = new Date(inicio.getTime() + 24 * 60 * 60 * 1000);
+  const { data, error } = await supabase
+    .from("pedidos")
+    .select(CAMPOS_PEDIDO)
+    .eq("loja_id", lojaId)
+    .gte("criado_em", inicio.toISOString())
+    .lt("criado_em", fim.toISOString())
+    .order("numero", { ascending: false })
+    .limit(500);
+  if (error) throw new Error(`Falha ao carregar pedidos: ${error.message}`);
+  return data as unknown as PedidoDoPainel[];
+}
+
+export async function carregarPedido(lojaId: string, numero: number): Promise<PedidoDoPainel | null> {
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.from("pedidos").select(CAMPOS_PEDIDO).eq("loja_id", lojaId).eq("numero", numero).maybeSingle();
+  if (error) throw new Error(`Falha ao carregar o pedido: ${error.message}`);
+  return data as unknown as PedidoDoPainel | null;
 }

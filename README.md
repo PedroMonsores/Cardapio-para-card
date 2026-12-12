@@ -16,6 +16,7 @@ Supabase (Postgres, Auth, Storage, RLS) · Vercel.
 | 3. Checkout e WhatsApp | Entrega, retirada ou mesa, pagamento, recálculo no servidor, pedido numerado, mensagem `wa.me` | Pronta (RF-15 a RF-21) |
 | 4. Painel e QR code | Itens, preços, fotos, opções, esgotado, loja, bairros, QR e PDF das mesas, recuperação de senha | Código pronto (RF-22 a RF-30); falta testar com o Supabase |
 | 5. Piloto | Uma loja real por 30 dias | Preparado: limite por IP, métricas no painel, privacidade e [roteiro](docs/piloto.md); falta a loja e o Supabase |
+| 6. Pós-MVP | Lista de pedidos no painel, link de conferência na mensagem, Pix copia e cola com o valor | Código pronto; falta testar com o Supabase |
 
 ## Estrutura
 
@@ -23,6 +24,7 @@ Supabase (Postgres, Auth, Storage, RLS) · Vercel.
 supabase/
   migrations/…_fundacao.sql   tabelas, RLS, numeração de pedidos, bucket de fotos
   migrations/…_piloto.sql     limite por IP, visitas por dia, anonimização (LGPD)
+  migrations/…_pos_mvp.sql    cidade da loja (exigida no Pix)
   seed.sql                    loja "demo" com açaí, hambúrgueres, bebidas e bairros
 scripts/criar-dono.mjs        cria o login do dono e liga à loja
 src/
@@ -39,7 +41,7 @@ docs/piloto.md                roteiro do piloto: checklist, treinamento e rotina
   lib/supabase/               clientes: servidor (com sessão) e público (sem sessão)
   app/[slug]/                 cardápio público da loja (_componentes: item, carrinho, folhas)
   app/entrar/                 login
-  app/painel/                 painel do dono: cardapio/, loja/, qr/, nova-senha/
+  app/painel/                 painel do dono: pedidos/, cardapio/, loja/, qr/, nova-senha/
   app/auth/confirmar/         destino dos links de e-mail (recuperação de senha)
 ```
 
@@ -114,6 +116,15 @@ gratuito (Hobby) é para uso não comercial.
 - **Métricas do piloto:** o navegador conta uma visita por sessão (`registrar_visita`) e
   manda o tempo desde a abertura do cardápio; o painel mostra visitas, pedidos,
   conversão, ticket médio e a mediana do tempo nos últimos 7 e 30 dias.
+- **Pix copia e cola:** BR Code estático (padrão EMV do Banco Central) gerado no servidor
+  com o valor do pedido (`lib/pedido/pix.ts`, testado contra o exemplo do manual). Com
+  Pix, a tela de pedido pronto mostra o código antes de abrir o WhatsApp. Chave de
+  telefone precisa estar como `+55` + DDD + número.
+- **Conferência do pedido:** a mensagem termina com o link `/painel/pedidos/<número>`.
+  Quem atende precisa estar logado no painel (crie um login com `criar-dono`) e vê o
+  pedido como foi gravado, mesmo que o cliente tenha editado a mensagem.
+- **Lista de pedidos:** `/painel/pedidos` mostra os pedidos do dia (com navegação por
+  dia) e se atualiza sozinha a cada 30 segundos.
 - **Privacidade:** aviso em `/privacidade`, linkado no cardápio e no checkout.
   `anonimizar_pedidos_antigos(90)` apaga nome, endereço e hash do IP de pedidos antigos;
   o agendamento com `pg_cron` está no roteiro do piloto.

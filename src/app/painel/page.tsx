@@ -67,8 +67,9 @@ async function Resumo() {
         <MetricasPiloto lojaId={loja.id} />
       </Suspense>
 
-      <nav aria-label="Atalhos" className="grid gap-3 sm:grid-cols-3">
+      <nav aria-label="Atalhos" className="grid gap-3 sm:grid-cols-2">
         {[
+          { href: "/painel/pedidos", titulo: "Pedidos", texto: "Pedidos de hoje e dos dias anteriores" },
           { href: "/painel/cardapio", titulo: "Cardápio", texto: "Preços, esgotados, itens e fotos" },
           { href: "/painel/loja", titulo: "Loja", texto: "Horário, WhatsApp, bairros e taxas" },
           { href: "/painel/qr", titulo: "QR code", texto: "Imprimir para balcão e mesas" },

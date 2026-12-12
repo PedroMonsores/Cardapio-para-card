@@ -8,6 +8,8 @@ export function montarMensagem(
   pedido: PedidoCalculado,
   loja: { nome: string; chave_pix: string | null },
   numero: number | null,
+  /** Link do pedido no painel, para a loja conferir se a mensagem foi alterada. */
+  linkConferencia: string | null = null,
 ): string {
   const linhas: string[] = [];
   const titulo = numero === null ? "Pedido (demonstração)" : `Pedido #${String(numero).padStart(4, "0")}`;
@@ -42,6 +44,7 @@ export function montarMensagem(
   }
   linhas.push(`*Pagamento:* ${descreverPagamento(pedido)}`);
   if (pedido.pagamento === "pix" && loja.chave_pix) linhas.push(`Chave Pix: ${loja.chave_pix}`);
+  if (linkConferencia) linhas.push("", `Para a loja conferir: ${linkConferencia}`);
 
   return linhas.join("\n");
 }

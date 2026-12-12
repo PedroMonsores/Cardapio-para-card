@@ -22,6 +22,8 @@ export type Loja = {
   pedido_minimo_centavos: number;
   formas_pagamento: FormaPagamento[];
   chave_pix: string | null;
+  /** Cidade de quem recebe o Pix (BR Code). */
+  cidade: string;
 };
 
 export type Opcao = {

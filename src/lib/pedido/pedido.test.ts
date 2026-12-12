@@ -152,3 +152,12 @@ describe("montarMensagem", () => {
     );
   });
 });
+
+describe("link de conferência", () => {
+  it("vai no fim da mensagem quando o pedido é gravado", () => {
+    const r = calcularPedido(CARDAPIO_EXEMPLO, base(), ABERTA);
+    if (!r.ok) throw new Error("esperava pedido válido");
+    const texto = montarMensagem(r.pedido, CARDAPIO_EXEMPLO.loja, 12, "https://exemplo.com/painel/pedidos/12");
+    expect(texto.endsWith("\n\nPara a loja conferir: https://exemplo.com/painel/pedidos/12")).toBe(true);
+  });
+});

@@ -60,6 +60,7 @@ export const esquemaLoja = z.object({
     .min(1, { error: "Aceite pelo menos uma forma de pagamento." })
     .transform((v) => [...new Set(v)]),
   chavePix: z.string().trim().max(120).transform((v) => (v === "" ? null : v)),
+  cidade: z.string().trim().min(1, { error: "Informe a cidade." }).max(40),
   abertaManual: z.boolean().nullable(),
   horarios: z
     .array(z.object({ dia: z.number().int().min(0).max(6), abre: hora, fecha: hora }))

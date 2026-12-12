@@ -38,6 +38,7 @@ const lojaValida = {
   pedidoMinimoCentavos: 2000,
   formasPagamento: ["pix", "dinheiro", "pix"],
   chavePix: "  ",
+  cidade: "Maceió",
   abertaManual: null,
   horarios: [{ dia: 5, abre: "18:00", fecha: "23:30" }],
 };

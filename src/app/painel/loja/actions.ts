@@ -26,6 +26,7 @@ export async function salvarLoja(entrada: unknown): Promise<Resultado> {
       pedido_minimo_centavos: d.pedidoMinimoCentavos,
       formas_pagamento: d.formasPagamento,
       chave_pix: d.chavePix,
+      cidade: d.cidade,
     })
     .eq("id", loja.id);
   if (error) return erroDoBanco("salvarLoja", error);

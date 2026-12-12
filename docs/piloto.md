@@ -22,7 +22,7 @@ ainda pode desistir no WhatsApp, então compare com os pedidos que o atendente r
 ### Infraestrutura
 
 - [ ] Projeto no Supabase criado.
-- [ ] Migrações aplicadas, na ordem: `20261212000000_fundacao.sql` e `20261212010000_piloto.sql`.
+- [ ] Migrações aplicadas, na ordem: `20261212000000_fundacao.sql`, `20261212010000_piloto.sql` e `20261212020000_pos_mvp.sql`.
 - [ ] Authentication › URL Configuration: *Site URL* com o domínio final; `https://<domínio>/auth/confirmar` em *Redirect URLs*.
 - [ ] Authentication › Emails: SMTP próprio configurado. O envio padrão do Supabase tem limite baixo por hora.
 - [ ] Projeto na Vercel com `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`.

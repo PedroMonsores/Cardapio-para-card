@@ -12,7 +12,7 @@ export function tagDaLoja(slug: string) {
 
 const CAMPOS = `
   id, slug, nome, logo_url, whatsapp, horarios, aberta_manual,
-  pedido_minimo_centavos, formas_pagamento, chave_pix,
+  pedido_minimo_centavos, formas_pagamento, chave_pix, cidade,
   categorias (
     id, nome, ordem,
     itens (

@@ -14,6 +14,7 @@ import { ConteudoCarrinho, ListaAvisos } from "./conteudo-carrinho";
 import { ConteudoCheckout } from "./conteudo-checkout";
 import { ConteudoItem } from "./conteudo-item";
 import { Folha } from "./folha";
+import { PagamentoPix } from "./pagamento-pix";
 import { FotoItem } from "./foto-item";
 import { IconeBusca, IconeFechar, IconeSacola } from "./icones";
 
@@ -59,9 +60,10 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
 
   function aoEnviar(resposta: Extract<RespostaPedido, { ok: true }>) {
     carrinho.limpar();
-    setEtapa({ tipo: "enviado", numero: resposta.numero, link: resposta.link });
-    // Abre a conversa com a loja já com a mensagem (RF-20).
-    window.location.assign(resposta.link);
+    setEtapa({ tipo: "enviado", numero: resposta.numero, link: resposta.link, pix: resposta.pix });
+    // Abre a conversa com a loja já com a mensagem (RF-20). Com Pix, espera o cliente
+    // copiar o código primeiro, para não perder o código ao trocar de app.
+    if (!resposta.pix) window.location.assign(resposta.link);
   }
 
   // O servidor achou preço diferente ou item esgotado: corrige o carrinho e volta para ele.
@@ -211,7 +213,7 @@ export function CardapioDaLoja({ cardapio }: { cardapio: Cardapio }) {
           />
         )}
         {etapa.tipo === "enviado" && (
-          <PedidoPronto numero={etapa.numero} link={etapa.link} aoVoltar={fecharCarrinho} />
+          <PedidoPronto numero={etapa.numero} link={etapa.link} pix={etapa.pix} aoVoltar={fecharCarrinho} />
         )}
       </Folha>
 
@@ -444,22 +446,41 @@ function filtrar(categorias: Categoria[], busca: string): Categoria[] {
     .filter((categoria) => categoria.itens.length > 0);
 }
 
-function PedidoPronto({ numero, link, aoVoltar }: { numero: number | null; link: string; aoVoltar: () => void }) {
+function PedidoPronto({
+  numero,
+  link,
+  pix,
+  aoVoltar,
+}: {
+  numero: number | null;
+  link: string;
+  pix: string | null;
+  aoVoltar: () => void;
+}) {
   return (
     <div className="space-y-4 px-5 py-8 text-center">
       <p className="text-2xl font-semibold">
         {numero === null ? "Pedido de demonstração pronto" : `Pedido #${String(numero).padStart(4, "0")} pronto`}
       </p>
-      <p className="text-zinc-600">
-        Abrimos o WhatsApp com a mensagem do pedido. <strong>Toque em enviar</strong> para a loja receber.
-      </p>
+      {pix ? (
+        <>
+          <p className="text-zinc-600">
+            <strong>1.</strong> Copie o Pix. <strong>2.</strong> Envie o pedido no WhatsApp. <strong>3.</strong> Pague no app do banco.
+          </p>
+          <PagamentoPix codigo={pix} />
+        </>
+      ) : (
+        <p className="text-zinc-600">
+          Abrimos o WhatsApp com a mensagem do pedido. <strong>Toque em enviar</strong> para a loja receber.
+        </p>
+      )}
       <a
         href={link}
         target="_blank"
         rel="noopener noreferrer"
         className="flex h-12 w-full items-center justify-center rounded-xl bg-emerald-600 font-medium text-white hover:bg-emerald-700"
       >
-        Abrir o WhatsApp de novo
+        {pix ? "Enviar pedido pelo WhatsApp" : "Abrir o WhatsApp de novo"}
       </a>
       <button type="button" onClick={aoVoltar} className="h-12 w-full rounded-xl border border-zinc-300 font-medium hover:bg-zinc-50">
         Voltar ao cardápio
@@ -468,7 +489,10 @@ function PedidoPronto({ numero, link, aoVoltar }: { numero: number | null; link:
   );
 }
 
-type Etapa = { tipo: "carrinho" } | { tipo: "checkout" } | { tipo: "enviado"; numero: number | null; link: string };
+type Etapa =
+  | { tipo: "carrinho" }
+  | { tipo: "checkout" }
+  | { tipo: "enviado"; numero: number | null; link: string; pix: string | null };
 
 // ---------------------------------------------------------------------------
 // Mesa: o QR code da mesa abre /<loja>?mesa=7 (RF-15). Lido no navegador para a página continuar em cache.

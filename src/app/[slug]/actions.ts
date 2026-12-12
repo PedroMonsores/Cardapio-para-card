@@ -6,13 +6,14 @@ import { calcularPedido } from "@/lib/pedido/calcular";
 import { lerEntrada } from "@/lib/pedido/entrada";
 import { hashDoIp, ipDaRequisicao, LIMITE_PEDIDOS } from "@/lib/pedido/limite";
 import { linkWhatsApp, montarMensagem } from "@/lib/pedido/mensagem";
+import { pixCopiaECola } from "@/lib/pedido/pix";
 import type { ItemAtual, PedidoCalculado } from "@/lib/pedido/tipos";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { criarClientePublico } from "@/lib/supabase/publico";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 
 export type RespostaPedido =
-  | { ok: true; numero: number | null; link: string }
+  | { ok: true; numero: number | null; link: string; pix: string | null }
   | { ok: false; tipo: "invalido"; mensagem: string }
   | { ok: false; tipo: "carrinho"; mensagem: string; itens: Record<string, ItemAtual> };
 
@@ -32,10 +33,11 @@ export async function enviarPedido(slug: string, entradaBruta: unknown): Promise
   const resultado = calcularPedido(cardapio, entrada, new Date());
   if (!resultado.ok) return resultado;
 
+  const cabecalhos = await headers();
   let numero: number | null = null;
   if (supabaseConfigurado()) {
     try {
-      const ip = ipDaRequisicao(await headers());
+      const ip = ipDaRequisicao(cabecalhos);
       const sal = process.env.SUPABASE_SECRET_KEY ?? "";
       const ipHash = ip && sal ? hashDoIp(ip, sal) : null;
 
@@ -55,8 +57,24 @@ export async function enviarPedido(slug: string, entradaBruta: unknown): Promise
   }
   // Sem Supabase (demo local), o pedido não é gravado e a mensagem sai como demonstração.
 
-  const mensagem = montarMensagem(resultado.pedido, cardapio.loja, numero);
-  return { ok: true, numero, link: linkWhatsApp(cardapio.loja.whatsapp, mensagem) };
+  const { loja } = cardapio;
+  const origem = cabecalhos.get("origin") ?? `https://${cabecalhos.get("host")}`;
+  const linkConferencia = numero === null ? null : `${origem}/painel/pedidos/${numero}`;
+  const mensagem = montarMensagem(resultado.pedido, loja, numero, linkConferencia);
+
+  // Pix copia e cola com o valor exato do pedido (Fase 6).
+  const pix =
+    resultado.pedido.pagamento === "pix" && loja.chave_pix
+      ? pixCopiaECola({
+          chave: loja.chave_pix,
+          nome: loja.nome,
+          cidade: loja.cidade,
+          valorCentavos: resultado.pedido.totalCentavos,
+          identificador: numero === null ? undefined : `PED${numero}`,
+        })
+      : null;
+
+  return { ok: true, numero, link: linkWhatsApp(loja.whatsapp, mensagem), pix };
 }
 
 async function pedidosRecentes(lojaId: string, ipHash: string): Promise<number> {
